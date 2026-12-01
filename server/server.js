@@ -5,7 +5,8 @@ import { clerkMiddleware } from "@clerk/express";
 import { serve } from "inngest/express";
 
 import { validateEnv } from "./configs/env.js";
-import connectdb from "./configs/db.js";
+import connectdb, { getLastDbError } from "./configs/db.js";
+import mongoose from "mongoose";
 import { inngest, functions } from "./inngest/index.js";
 import showRouter from "./routes/showRoutes.js";
 import bookingRouter from "./routes/bookingRoutes.js";
@@ -55,7 +56,13 @@ app.use(async (req, res, next) => {
   if (req.method === "OPTIONS" || req.path === "/") {
     return next();
   }
-  await connectdb();
+  const connected = await connectdb();
+  if (!connected || mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      success: false,
+      message: `Database unavailable: ${getLastDbError() || "Unable to connect to MongoDB"}`,
+    });
+  }
   next();
 });
 

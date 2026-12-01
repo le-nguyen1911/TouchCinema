@@ -1,6 +1,8 @@
 import Booking from "../models/Booking.js";
+import Movie from "../models/Movie.js";
 import Show from "../models/Show.js";
 import User from "../models/User.js";
+void Movie;
 
 export const isAdmin = async (req, res) => {
   res.json({ success: true, isAdmin: true });

@@ -1,7 +1,11 @@
 import { clerkClient } from "@clerk/express";
 import Comment from "../models/Comment.js";
 import Booking from "../models/Booking.js";
+import Movie from "../models/Movie.js";
+import User from "../models/User.js";
 import { getAuthUserId } from "../middleware/auth.js";
+void Movie;
+void User;
 
 export const addComment = async (req, res) => {
   try {
