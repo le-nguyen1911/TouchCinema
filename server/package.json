@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@clerk/clerk-react": "^5.61.3",
     "@clerk/express": "^1.7.52",
     "axios": "^1.13.2",
     "canvas": "^3.2.0",
