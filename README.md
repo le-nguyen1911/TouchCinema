@@ -288,59 +288,6 @@ npm run build
 
 ---
 
-## ⚙ Cấu Hình Biến Môi Trường
-
-### `server/.env`
-
-```env
-PORT=3000
-NODE_ENV=development
-CLIENT_URL=http://localhost:5173
-
-# MongoDB Atlas
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/touchcinema?retryWrites=true&w=majority
-
-# Clerk Authentication
-CLERK_PUBLISHABLE_KEY=pk_test_...
-CLERK_SECRET_KEY=sk_test_...
-
-# TMDB API
-TMDB_BASE_URL=https://api.themoviedb.org/3
-TMDB_ACCESS_TOKEN=<tmdb_read_access_token>
-
-# Cloudinary (Lưu mã QR vé)
-CLOUDINARY_CLOUD_NAME=<cloud_name>
-CLOUDINARY_API_KEY=<api_key>
-CLOUDINARY_API_SECRET=<api_secret>
-
-# VNPay Payment Gateway
-VNPAY_TMN_CODE=<tmn_code>
-VNPAY_HASH_SECRET=<hash_secret>
-VNPAY_HOST=https://sandbox.vnpayment.vn
-VNPAY_RETURN_URL=http://localhost:3000/api/payment/vnpay-return
-
-# Nodemailer SMTP (Gửi vé QR qua Email)
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=<your_email@gmail.com>
-SMTP_PASS=<gmail_app_password>
-
-# Inngest (Đồng bộ Clerk User Webhooks)
-INNGEST_EVENT_KEY=<inngest_event_key>
-INNGEST_SIGNING_KEY=<inngest_signing_key>
-
-# OpenAI (Tùy chọn - cho TouchCinema AI Assistant)
-OPENAI_API_KEY=sk-...
-```
-
-### `client/.env`
-
-```env
-VITE_CURRENCY=₫
-VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
-VITE_BASE_URL=http://localhost:3000
-VITE_TMDB_IMAGE_BASE_URL=https://image.tmdb.org/t/p/original
-```
 
 ### Phân quyền tài khoản Admin trên Clerk
 Truy cập **Clerk Dashboard → Users → Chọn tài khoản → Metadata → Private metadata** và thêm:
