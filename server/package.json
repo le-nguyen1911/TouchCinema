@@ -21,7 +21,7 @@
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "gif-encoder": "^0.7.2",
-    "inngest": "^3.46.0",
+    "inngest": "^3.54.2",
     "mongoose": "^9.0.0",
     "mongose": "^0.0.2-security",
     "nodemailer": "^7.0.11",
