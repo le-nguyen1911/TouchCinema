@@ -5,14 +5,13 @@ import {
   deleteComment,
   getAllComments,
 } from "../controllers/commentController.js";
-import { protectAdmin } from "../middleware/auth.js";
-import { requireAuth } from "@clerk/express";
+import { protectAdmin, protectUser } from "../middleware/auth.js";
 
 const commentRouter = express.Router();
 
 commentRouter.get("/all", protectAdmin, getAllComments);
 commentRouter.get("/:movieId", getCommentsByMovie);
-commentRouter.post("/add", requireAuth(), addComment);
-commentRouter.delete("/:id", requireAuth(), protectAdmin,deleteComment);
+commentRouter.post("/add", protectUser, addComment);
+commentRouter.delete("/:id", protectUser, deleteComment);
 
 export default commentRouter;

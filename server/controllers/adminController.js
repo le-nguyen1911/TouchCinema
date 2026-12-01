@@ -10,19 +10,23 @@ export const getDashboardData = async (req, res) => {
   try {
     const paidBookings = await Booking.find({ isPaid: true });
 
-    const activeShows = await Show.find({
+    const rawActiveShows = await Show.find({
       showDateTime: { $gte: new Date() },
-    }).populate("movie");
+    })
+      .populate("movie")
+      .sort({ showDateTime: 1 });
+
+    const activeShows = rawActiveShows.filter((s) => Boolean(s.movie));
 
     const totalUser = await User.countDocuments();
 
     const totalBookings = paidBookings.reduce(
-      (acc, b) => acc + b.bookedSeats.length,
+      (acc, b) => acc + (Array.isArray(b.bookedSeats) ? b.bookedSeats.length : 0),
       0
     );
 
     const totalRevenue = paidBookings.reduce(
-      (acc, b) => acc + b.amount,
+      (acc, b) => acc + (Number(b.amount) || 0),
       0
     );
 
@@ -34,6 +38,7 @@ export const getDashboardData = async (req, res) => {
             $dateToString: {
               format: "%Y-%m-%d",
               date: "$createdAt",
+              timezone: "Asia/Ho_Chi_Minh",
             },
           },
           revenue: { $sum: "$amount" },
@@ -57,6 +62,7 @@ export const getDashboardData = async (req, res) => {
             $dateToString: {
               format: "%Y-%m-%d",
               date: "$createdAt",
+              timezone: "Asia/Ho_Chi_Minh",
             },
           },
           total: { $sum: 1 },
@@ -75,9 +81,22 @@ export const getDashboardData = async (req, res) => {
     const topMovies = await Booking.aggregate([
       { $match: { isPaid: true } },
       {
+        $addFields: {
+          showObjectId: {
+            $convert: {
+              input: "$show",
+              to: "objectId",
+              onError: null,
+              onNull: null,
+            },
+          },
+        },
+      },
+      { $match: { showObjectId: { $ne: null } } },
+      {
         $lookup: {
           from: "shows",
-          localField: "show",
+          localField: "showObjectId",
           foreignField: "_id",
           as: "show",
         },
@@ -87,7 +106,9 @@ export const getDashboardData = async (req, res) => {
         $group: {
           _id: "$show.movie",
           revenue: { $sum: "$amount" },
-          tickets: { $sum: 1 },
+          tickets: {
+            $sum: { $size: { $ifNull: ["$bookedSeats", []] } },
+          },
         },
       },
       {
@@ -125,7 +146,7 @@ export const getDashboardData = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    res.json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -134,10 +155,10 @@ export const getAllShows = async (req, res) => {
     const shows = await Show.find({ showDateTime: { $gte: new Date() } })
       .populate("movie")
       .sort({ showDateTime: 1 });
-    res.json({ success: true, shows });
+    res.json({ success: true, shows: shows.filter((s) => Boolean(s.movie)) });
   } catch (error) {
     console.error(error);
-    res.json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -154,6 +175,6 @@ export const getAllBookings = async (req, res) => {
     res.json({ success: true, bookings });
   } catch (error) {
     console.error(error);
-    res.json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: error.message });
   }
 };

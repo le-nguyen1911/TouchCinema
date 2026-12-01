@@ -1,67 +1,70 @@
+import { Link } from "react-router-dom";
 import logo from "../assets/logo.png";
+
 const Footer = () => {
   return (
-    <div>
-      <footer className="px-6 pt-8 md:px-16 lg:px-36 w-full text-gray-300">
-        <div className="flex flex-col md:flex-row justify-between w-full gap-10 border-b border-gray-500 pb-10">
-          <div className="md:max-w-96">
-            <img alt="" className="h-11" src={logo} />
-            <p className="mt-6 text-sm">
-              Trải nghiệm thế giới điện ảnh đỉnh cao với những bộ phim mới nhất,
-              bom tấn phòng vé và kho nội dung giải trí bất tận. Đắm chìm trong
-              từng khoảnh khắc gay cấn, hài hước hay cảm động – tất cả chỉ trong
-              một lần chạm.
-            </p>
-            <div className="flex items-center gap-2 mt-4">
-              <img
-                src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/refs/heads/main/assets/appDownload/googlePlayBtnBlack.svg"
-                alt="google play"
-                className="h-10 w-auto border border-white rounded"
-              />
-              <img
-                src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/refs/heads/main/assets/appDownload/appleStoreBtnBlack.svg"
-                alt="app store"
-                className="h-10 w-auto border border-white rounded"
-              />
-            </div>
+    <footer className="relative mt-24 border-t border-white/10 bg-[#04050b]/90 backdrop-blur-xl px-6 pt-12 pb-8 md:px-16 lg:px-28 w-full text-slate-300">
+      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+
+      <div className="flex flex-col md:flex-row justify-between w-full gap-10 border-b border-white/10 pb-10">
+        <div className="md:max-w-96">
+          <img alt="TouchCinema" className="h-11" src={logo} />
+          <p className="mt-5 text-sm text-slate-400 leading-relaxed">
+            Trải nghiệm thế giới điện ảnh 3D đỉnh cao với những bom tấn phòng vé,
+            âm thanh vòm sống động và hệ thống đặt vé tức thì – tất cả chỉ trong một lần chạm.
+          </p>
+          <div className="flex items-center gap-3 mt-5">
+            <img
+              src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/refs/heads/main/assets/appDownload/googlePlayBtnBlack.svg"
+              alt="Google Play"
+              className="h-10 w-auto border border-white/20 rounded-lg"
+            />
+            <img
+              src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/refs/heads/main/assets/appDownload/appleStoreBtnBlack.svg"
+              alt="App Store"
+              className="h-10 w-auto border border-white/20 rounded-lg"
+            />
           </div>
-          <div className="flex-1 flex items-start md:justify-end gap-20 md:gap-40">
-            <div>
-              <h2 className="font-semibold mb-5">Về chúng tôi</h2>
-              <ul className="text-sm space-y-2">
-                <li>
-                  <a href="/">Trang chủ</a>
-                </li>
-                <li>
-                  <a href="/movie">Phim</a>
-                </li>
-                <li>
-                  <a href="/about">Giới thiệu</a>
-                </li>
-                <li>
-                  <a href="/discount">Khuyến mãi</a>
-                </li>
-                <li>
-                  <a href="/favorite">Yêu thích</a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h2 className="font-semibold mb-5">Liên hệ với chúng tôi</h2>
-              <div className="text-sm space-y-2">
-                <p>0377467900</p>
-                <p>lenguyen001911@gmail.com</p>
-                <p>576 Đoàn Văn Bơ , Quận 4</p>
-              </div>
+        </div>
+
+        <div className="flex-1 flex items-start md:justify-end gap-16 md:gap-28">
+          <div>
+            <h2 className="font-semibold text-white mb-4">Khám phá</h2>
+            <ul className="text-sm space-y-2.5 text-slate-400">
+              <li>
+                <Link to="/" className="hover:text-primary transition">Trang chủ</Link>
+              </li>
+              <li>
+                <Link to="/movie" className="hover:text-primary transition">Phim đang chiếu</Link>
+              </li>
+              <li>
+                <Link to="/about" className="hover:text-primary transition">Giới thiệu</Link>
+              </li>
+              <li>
+                <Link to="/discount" className="hover:text-primary transition">Khuyến mãi</Link>
+              </li>
+              <li>
+                <Link to="/favorite" className="hover:text-primary transition">Yêu thích</Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="font-semibold text-white mb-4">Liên hệ</h2>
+            <div className="text-sm space-y-2.5 text-slate-400">
+              <p>0377467900</p>
+              <p>lenguyen001911@gmail.com</p>
+              <p>576 Đoàn Văn Bơ, Quận 4, TP.HCM</p>
             </div>
           </div>
         </div>
-        <p className="pt-4 text-center text-sm pb-5">
-          Copyright {new Date().getFullYear()} ©{" "}
-          <a href="https://prebuiltui.com">TouchCinema</a>. All Right Reserved.
-        </p>
-      </footer>
-    </div>
+      </div>
+
+      <p className="pt-6 text-center text-xs text-slate-500">
+        Copyright {new Date().getFullYear()} © TouchCinema. All Rights Reserved.
+      </p>
+    </footer>
   );
 };
+
 export default Footer;

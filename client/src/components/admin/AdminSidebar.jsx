@@ -1,71 +1,100 @@
-import React from "react";
 import { assets } from "../../assets/assets";
 import {
-  CommandIcon,
   LayoutDashboardIcon,
   ListCollapseIcon,
   ListIcon,
+  MessageSquareIcon,
   PlusSquareIcon,
   UserIcon,
+  X,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { useUser } from "@clerk/react";
 
-const AdminSidebar = () => {
-  const user = {
-    firstName: "admin",
-    lastName: "user",
-    imageUrl: assets.profile,
-  };
+const ADMIN_NAV_LINKS = [
+  { name: "Dashboard", path: "/admin", icon: LayoutDashboardIcon },
+  { name: "Thêm suất chiếu", path: "/admin/add-show", icon: PlusSquareIcon },
+  { name: "Danh sách suất chiếu", path: "/admin/list-show", icon: ListIcon },
+  { name: "Danh sách đặt vé", path: "/admin/list-booking", icon: ListCollapseIcon },
+  { name: "Người dùng", path: "/admin/list-users", icon: UserIcon },
+  { name: "Bình luận", path: "/admin/list-comment", icon: MessageSquareIcon },
+];
 
-  const adminNavlink = [
-    { name: "Dashboard", path: "/admin", icon: LayoutDashboardIcon },
-    { name: "Thêm suất chiếu", path: "/admin/add-show", icon: PlusSquareIcon },
-    { name: "Danh sách suất chiếu", path: "/admin/list-show", icon: ListIcon },
-    { name: "Danh sách đặt vé", path: "/admin/list-booking", icon: ListCollapseIcon },
-    { name: "Danh sách người dùng", path: "/admin/list-users", icon: UserIcon },
-    { name: "Danh sách bình luận", path: "/admin/list-comment", icon: CommandIcon },
-  ];
+const AdminSidebar = ({ mobileOpen, onClose }) => {
+  const { user } = useUser();
 
   return (
-    <div className="h-[calc(100vh-64px)] md:flex flex-col items-center pt-8 max-w-13 md:max-w-60 w-full border-r border-gray-300/20 text-md">
-      <img
-        className="size-9 md:size-14 rounded-full mx-auto"
-        src={user.imageUrl}
-        alt="sidebar"
-      />
+    <>
+      {mobileOpen && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 md:hidden"
+        />
+      )}
 
-      <p className="mt-2 text-base max-md:hidden">
-        {user.firstName} {user.lastName}
-      </p>
+      <aside
+        className={`
+          fixed md:static top-0 left-0 z-50 md:z-auto
+          h-screen md:h-[calc(100vh-64px)]
+          w-64 shrink-0
+          bg-[#080b18]/95 md:bg-[#080b18]/70 backdrop-blur-xl
+          border-r border-white/10
+          flex flex-col pt-7 px-3
+          transition-transform duration-300
+          ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
+        `}
+      >
+        <button
+          type="button"
+          aria-label="Đóng menu"
+          onClick={onClose}
+          className="md:hidden self-end p-1.5 text-slate-400 hover:text-white mb-2 cursor-pointer"
+        >
+          <X className="size-5" />
+        </button>
 
-      <div className="w-full">
-        {adminNavlink.map((item, index) => (
-          <NavLink
-            key={index}
-            to={item.path}
-            end
-            className={({ isActive }) =>
-              `relative flex items-center gap-3 w-full py-2.5 pl-10 text-gray-400 ${
-                isActive ? "bg-primary/15 text-primary" : ""
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <item.icon className="size-5" />
-                <p className="max-md:hidden">{item.name}</p>
+        <div className="flex flex-col items-center pb-6 border-b border-white/10">
+          <img
+            className="size-14 rounded-full object-cover border-2 border-primary/50 shadow-[0_0_20px_rgba(139,92,246,0.35)]"
+            src={user?.imageUrl || assets.profile}
+            alt="Admin"
+          />
+          <p className="mt-2.5 text-sm font-semibold text-white">
+            {user?.fullName || user?.firstName || "Administrator"}
+          </p>
+          <p className="text-[11px] text-accent">
+            {user?.primaryEmailAddress?.emailAddress || "Admin Panel"}
+          </p>
+        </div>
 
-                <span
-                  className={`w-2 h-10 rounded-l absolute right-0 ${
-                    isActive ? "bg-primary" : ""
-                  }`}
-                />
-              </>
-            )}
-          </NavLink>
-        ))}
-      </div>
-    </div>
+        <nav className="mt-5 flex flex-col gap-1.5">
+          {ADMIN_NAV_LINKS.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end
+              onClick={onClose}
+              className={({ isActive }) =>
+                `relative flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                  isActive
+                    ? "bg-gradient-to-r from-primary/25 to-accent/10 text-white border border-primary/40 shadow-[0_0_20px_rgba(139,92,246,0.2)]"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <item.icon
+                    className={`size-5 ${isActive ? "text-accent" : "text-slate-400"}`}
+                  />
+                  <span>{item.name}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+      </aside>
+    </>
   );
 };
 

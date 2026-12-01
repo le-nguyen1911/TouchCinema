@@ -1,8 +1,9 @@
-import { Minimize } from "lucide-react"
+const timeFormat = (minutes) => {
+  const num = Number(minutes);
+  if (!Number.isFinite(num) || num <= 0) return "0h 0m";
+  const hours = Math.floor(num / 60);
+  const minutesRemainder = num % 60;
+  return `${hours}h ${minutesRemainder}m`;
+};
 
-const timeFormat = (minutes)=>{
-    const hours = Math.floor(minutes / 60)
-    const minutesRemainder = minutes % 60
-    return `${hours}h ${minutesRemainder}m`
-}
-export default timeFormat
+export default timeFormat;

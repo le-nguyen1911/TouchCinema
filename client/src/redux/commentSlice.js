@@ -3,18 +3,21 @@ import axios from "axios";
 
 axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
 
+const extractError = (err, fallback) =>
+  err?.response?.data?.message || err?.message || fallback;
+
 export const fetchComments = createAsyncThunk(
   "comments/fetchComments",
   async ({ movieId, star }, { rejectWithValue }) => {
     try {
       const res = await axios.get(`/api/comment/${movieId}`, {
-        params: { star },
+        params: star ? { star } : undefined,
       });
 
       if (!res.data.success) throw new Error(res.data.message);
-      return res.data.comments;
+      return res.data.comments || [];
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || err.message);
+      return rejectWithValue(extractError(err, "Không thể tải bình luận."));
     }
   }
 );
@@ -24,7 +27,6 @@ export const addComment = createAsyncThunk(
   async ({ movieId, rating, comment, getToken }, { rejectWithValue }) => {
     try {
       const token = await getToken();
-
       const res = await axios.post(
         "/api/comment/add",
         { movieId, rating, comment },
@@ -34,7 +36,7 @@ export const addComment = createAsyncThunk(
       if (!res.data.success) throw new Error(res.data.message);
       return res.data.comment;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || err.message);
+      return rejectWithValue(extractError(err, "Không thể gửi bình luận."));
     }
   }
 );
@@ -44,7 +46,6 @@ export const deleteComment = createAsyncThunk(
   async ({ commentId, getToken }, { rejectWithValue }) => {
     try {
       const token = await getToken();
-
       const res = await axios.delete(`/api/comment/${commentId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -52,7 +53,7 @@ export const deleteComment = createAsyncThunk(
       if (!res.data.success) throw new Error(res.data.message);
       return commentId;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || err.message);
+      return rejectWithValue(extractError(err, "Không thể xóa bình luận."));
     }
   }
 );
@@ -62,16 +63,14 @@ export const fetchAllComments = createAsyncThunk(
   async ({ getToken }, { rejectWithValue }) => {
     try {
       const token = await getToken();
-
       const res = await axios.get("/api/comment/all", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
       if (!res.data.success) throw new Error(res.data.message);
-
-      return res.data.comments;
+      return res.data.comments || [];
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || err.message);
+      return rejectWithValue(extractError(err, "Không thể tải danh sách bình luận."));
     }
   }
 );
@@ -88,6 +87,7 @@ const commentSlice = createSlice({
     builder
       .addCase(fetchComments.pending, (s) => {
         s.loading = true;
+        s.error = null;
       })
       .addCase(fetchComments.fulfilled, (s, a) => {
         s.loading = false;
@@ -98,7 +98,9 @@ const commentSlice = createSlice({
         s.error = a.payload;
       })
       .addCase(addComment.fulfilled, (s, a) => {
-        s.comments.unshift(a.payload);
+        if (a.payload) {
+          s.comments.unshift(a.payload);
+        }
       })
       .addCase(deleteComment.fulfilled, (s, a) => {
         s.comments = s.comments.filter((c) => c._id !== a.payload);

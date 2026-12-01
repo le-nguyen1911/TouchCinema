@@ -1,7 +1,24 @@
 import OpenAI from "openai";
-const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+let openAIClient = null;
+
+export const getOpenAIClient = () => {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey || !apiKey.trim()) {
+    return null;
+  }
+  if (!openAIClient) {
+    openAIClient = new OpenAI({ apiKey: apiKey.trim() });
+  }
+  return openAIClient;
+};
 
 export async function detectIntent(question) {
+  const client = getOpenAIClient();
+  if (!client) {
+    return { intent: "AI_DISABLED" };
+  }
+
   const prompt = `
     Bạn là hệ thống phân tích ý định cho chatbot TouchCinema.
 
@@ -38,7 +55,7 @@ export async function detectIntent(question) {
     messages: [{ role: "user", content: prompt }],
   });
 
-  let raw = completion.choices[0].message.content.trim();
+  const raw = completion.choices[0]?.message?.content?.trim() || "";
   const json = raw.match(/\{[\s\S]*\}/);
 
   if (!json) return { intent: "OTHER" };
@@ -46,7 +63,7 @@ export async function detectIntent(question) {
   try {
     return JSON.parse(json[0]);
   } catch (e) {
-    console.log("❌ JSON ERROR FROM GPT:", raw);
+    console.log("JSON ERROR FROM GPT:", e.message);
     return { intent: "OTHER" };
   }
 }

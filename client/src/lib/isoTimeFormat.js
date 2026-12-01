@@ -1,11 +1,14 @@
 export const isoTimeFormat = (dateTime) => {
-    const date = new Date(dateTime)
+  if (!dateTime) return "";
+  const date = new Date(dateTime);
+  if (isNaN(date.getTime())) return "";
 
-    const localTime = date.toLocaleTimeString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false, 
-    })
-    return localTime;
-}
-export default isoTimeFormat
+  return date.toLocaleTimeString("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+};
+
+export default isoTimeFormat;

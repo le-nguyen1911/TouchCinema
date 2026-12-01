@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from "react";
-import { dummyShowsData } from "../../assets/assets";
+import { useEffect, useState } from "react";
 import Loading from "../../components/Loading";
 import Title from "../../components/admin/Title";
 import { CheckIcon, DeleteIcon, StarIcon } from "lucide-react";
 import { kconverter } from "../../lib/kconverter";
-import { useAuth, useUser } from "@clerk/clerk-react";
+import { useAuth, useUser } from "@clerk/react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   addShow,
@@ -15,17 +14,22 @@ import {
 import toast from "react-hot-toast";
 
 const AddShow = () => {
-  const currency = import.meta.env.VITE_CURRENCY;
+  const currency = import.meta.env.VITE_CURRENCY || "₫";
   const { user } = useUser();
   const { getToken } = useAuth();
   const dispatch = useDispatch();
 
-  const nowPlayingMovies = useSelector((state) => state.show.nowPlayingMovies);
+  const {
+    nowPlayingMovies,
+    loadingNowPlaying,
+    nowPlayingError,
+    addingShow,
+  } = useSelector((state) => state.show);
+
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [dateTimeSelection, setDateTimeSelection] = useState({});
   const [dateTimeInput, setDateTimeInput] = useState("");
   const [showPrice, setShowPrice] = useState("");
-  const [addingShow, setAddingShow] = useState(false);
 
   const handleDateTimeAdd = () => {
     if (!dateTimeInput) return;
@@ -39,16 +43,17 @@ const AddShow = () => {
       }
       return prev;
     });
+    setDateTimeInput("");
   };
+
   const handleRemoveTime = (date, time) => {
     setDateTimeSelection((prev) => {
       const filteredTimes = prev[date].filter((t) => t !== time);
-
       if (filteredTimes.length === 0) {
-        const { [date]: _, ...rest } = prev;
+        const rest = { ...prev };
+        delete rest[date];
         return rest;
       }
-
       return {
         ...prev,
         [date]: filteredTimes,
@@ -57,12 +62,15 @@ const AddShow = () => {
   };
 
   const handleSubmit = () => {
+    const numericPrice = Number(showPrice);
     if (
       !selectedMovie ||
-      !showPrice ||
+      !Number.isFinite(numericPrice) ||
+      numericPrice <= 0 ||
       Object.keys(dateTimeSelection).length === 0
     ) {
-      return toast.error("Missing required fields");
+      toast.error("Vui lòng chọn phim, nhập giá vé > 0 và chọn suất chiếu!");
+      return;
     }
 
     dispatch(
@@ -70,129 +78,167 @@ const AddShow = () => {
         getToken,
         movieId: selectedMovie,
         dateTimeSelection,
-        showPrice,
+        showPrice: numericPrice,
       })
     )
       .unwrap()
       .then((res) => {
         if (res.success) {
           toast.success("Thêm suất chiếu thành công!");
-
           setSelectedMovie(null);
           setDateTimeSelection({});
+          setDateTimeInput("");
           setShowPrice("");
-
           dispatch(resetAddShow());
         } else {
-          toast.error(res.message);
+          toast.error(res.message || "Thêm suất chiếu thất bại!");
         }
       })
-      .catch((err) => toast.error(err));
+      .catch((err) =>
+        toast.error(typeof err === "string" ? err : err?.message || "Thêm thất bại!")
+      );
   };
 
   useEffect(() => {
     if (user) {
       dispatch(fetchNowPlayingMovies({ getToken }));
     }
-  }, [user]);
+  }, [user, dispatch, getToken]);
 
-  return nowPlayingMovies.length > 0 ? (
-    <>
-      <Title text1={"Thêm "} text2={"Xuất chiếu"} />
-      <p className="mt-10 text-lg font-medium">Phim hiện đang công chiếu</p>
-      <div className="overflow-x-auto pb-4">
-        <div className="group flex flex-wrap gap-4 mt-4 w-max">
-          {nowPlayingMovies.map((movie) => (
-            <div
-              key={movie.id}
-              className={`relative max-w-40 cursor-pointer group-hover:not-hover:opacity-40 hover:-translate-y-1 transition-all duration-300`}
-              onClick={() => setSelectedMovie(movie.id)}
+  if (loadingNowPlaying) return <Loading />;
+
+  if (nowPlayingError) {
+    return (
+      <div className="glass-panel p-8 rounded-3xl max-w-md text-center">
+        <p className="text-rose-400 font-semibold mb-2">
+          Không thể tải danh sách phim TMDB
+        </p>
+        <p className="text-sm text-slate-400 mb-4">{nowPlayingError}</p>
+        <button
+          type="button"
+          onClick={() => dispatch(fetchNowPlayingMovies({ getToken }))}
+          className="px-5 py-2 rounded-full bg-primary text-white text-sm font-semibold cursor-pointer"
+        >
+          Thử lại
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-12">
+      <Title text1="Thêm" text2="Suất chiếu" />
+      <p className="mt-8 text-base font-medium text-slate-300">
+        Chọn phim từ TMDB Now Playing ({nowPlayingMovies.length})
+      </p>
+
+      {nowPlayingMovies.length === 0 ? (
+        <p className="text-sm text-slate-400 mt-4">Không có phim khả dụng.</p>
+      ) : (
+        <div className="overflow-x-auto pb-4 mt-4">
+          <div className="flex gap-4 w-max">
+            {nowPlayingMovies.map((movie) => {
+              const selected = selectedMovie === movie.id;
+              return (
+                <div
+                  key={movie.id}
+                  onClick={() => setSelectedMovie(movie.id)}
+                  className={`relative w-40 cursor-pointer transition-all duration-300 hover:-translate-y-1 ${
+                    selected ? "ring-2 ring-accent rounded-xl" : "opacity-85 hover:opacity-100"
+                  }`}
+                >
+                  <div className="relative rounded-xl overflow-hidden bg-slate-900">
+                    <img
+                      src={image_base_url + movie.poster_path}
+                      alt={movie.title}
+                      className="w-full h-56 object-cover"
+                    />
+                    <div className="text-xs flex items-center justify-between p-2 bg-black/75 w-full absolute bottom-0 left-0">
+                      <p className="flex items-center gap-1 text-gold">
+                        <StarIcon className="size-3.5 fill-gold text-gold" />
+                        {movie.vote_average?.toFixed(1)}
+                      </p>
+                      <p className="text-slate-300">
+                        {kconverter(movie.vote_count)}
+                      </p>
+                    </div>
+                  </div>
+                  {selected && (
+                    <div className="absolute top-2 right-2 flex items-center justify-center bg-gradient-to-r from-primary to-accent size-6 rounded-full shadow-lg">
+                      <CheckIcon className="size-4 text-white" strokeWidth={2.5} />
+                    </div>
+                  )}
+                  <p className="font-medium text-sm text-white truncate mt-2">
+                    {movie.title}
+                  </p>
+                  <p className="text-slate-400 text-xs">{movie.release_date}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 max-w-2xl">
+        <div>
+          <label className="block text-sm font-medium text-slate-300 mb-2">
+            Giá suất chiếu
+          </label>
+          <div className="flex items-center gap-2 glass-panel px-4 py-2.5 rounded-xl">
+            <input
+              type="number"
+              min={1}
+              value={showPrice}
+              onChange={(e) => setShowPrice(e.target.value)}
+              placeholder="Ví dụ: 75000"
+              className="outline-none bg-transparent text-white w-full"
+            />
+            <span className="text-gold font-semibold">{currency}</span>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-slate-300 mb-2">
+            Chọn ngày và giờ chiếu
+          </label>
+          <div className="flex gap-2 glass-panel p-1.5 pl-3 rounded-xl">
+            <input
+              type="datetime-local"
+              value={dateTimeInput}
+              onChange={(e) => setDateTimeInput(e.target.value)}
+              className="outline-none bg-transparent text-white text-sm flex-1"
+              step="60"
+            />
+            <button
+              type="button"
+              onClick={handleDateTimeAdd}
+              className="bg-primary hover:bg-primary-dull text-white px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer"
             >
-              <div className="relative rounded-lg overflow-hidden">
-                <img
-                  src={image_base_url + movie.poster_path}
-                  alt=""
-                  className="w-full object-cover brightness-90"
-                />
-                <div className="text-sm flex items-center justify-between p-2 bg-black/70 w-full absolute bottom-0 left-0">
-                  <p className="flex items-center gap-1 text-gray-400">
-                    <StarIcon className="size-5 text-primary fill-primary" />
-                    {movie.vote_average.toFixed(1)}
-                  </p>
-                  <p className="text-gray-300 ">
-                    {kconverter(movie.vote_count)} Phiếu
-                  </p>
-                </div>
-              </div>
-              {selectedMovie === movie.id && (
-                <div className="absolute top-2 right-2 flex items-center justify-center bg-primary size-6 rounded">
-                  <CheckIcon className="size-4 text-white" strokeWidth={2.5} />
-                </div>
-              )}
-              <p className="font-medium truncate">{movie.title}</p>
-              <p className="text-gray-400 text-sm">{movie.release_date}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="mt-8">
-        <label htmlFor="" className="block text-sm font-medium mb-2">
-          Giá suất chiếu
-        </label>
-        <div className="inline-flex items-center gap-2 border border-gray-600 px-3 py-2 rounded-md">
-          <input
-            type="number"
-            min={0}
-            value={showPrice}
-            onChange={(e) => setShowPrice(e.target.value)}
-            placeholder="Nhập giá suất chiếu"
-            className="outline-none"
-          />
-          <p className="text-gray-400 text-lg">{currency}</p>
-        </div>
-      </div>
-      <div className="mt-6">
-        <label htmlFor="" className="block text-sm font-medium mb-2">
-          Lựa chọn ngày và thời gian
-        </label>
-
-        <div className="inline-flex gap-5 border border-gray-600 p-1 pl-3 rounded-lg">
-          <input
-            type="datetime-local"
-            value={dateTimeInput}
-            onChange={(e) => setDateTimeInput(e.target.value)}
-            className="outline-none rounded-lg"
-            lang="vi"
-            step="60"
-          />
-           
-          <button
-            onClick={handleDateTimeAdd}
-            className="bg-primary/80 text-white px-3 py-2 text-sm rounded-lg hover:bg-primary cursor-pointer"
-          >
-            Thêm
-          </button>
+              Thêm
+            </button>
+          </div>
         </div>
       </div>
 
       {Object.keys(dateTimeSelection).length > 0 && (
-        <div className="mt-6">
-          <h2 className="mb-2">Ngày-thời gian đã chọn</h2>
+        <div className="mt-6 glass-panel p-5 rounded-2xl max-w-2xl">
+          <h2 className="text-sm font-semibold text-white mb-3">
+            Lịch chiếu đã chọn
+          </h2>
           <ul className="space-y-3">
             {Object.entries(dateTimeSelection).map(([date, times]) => (
               <li key={date}>
-                <div className="font-medium">{date}</div>
-                <div className="flex flex-wrap gap-2 mt-1 text-sm">
+                <div className="text-xs font-semibold text-accent">{date}</div>
+                <div className="flex flex-wrap gap-2 mt-1.5 text-sm">
                   {times.map((time) => (
                     <div
                       key={time}
-                      className="border border-primary px-2 py-1 flex items-center rounded"
+                      className="border border-primary/40 bg-primary/15 px-3 py-1 flex items-center rounded-full text-xs text-white"
                     >
                       <span>{time}</span>
                       <DeleteIcon
                         onClick={() => handleRemoveTime(date, time)}
-                        width={15}
-                        className="ml-2 text-red-500 hover:text-red-700 cursor-pointer"
+                        className="ml-2 size-4 text-rose-400 hover:text-rose-300 cursor-pointer"
                       />
                     </div>
                   ))}
@@ -202,16 +248,16 @@ const AddShow = () => {
           </ul>
         </div>
       )}
+
       <button
+        type="button"
         onClick={handleSubmit}
         disabled={addingShow}
-        className="bg-primary text-white px-4  py-2 mt-6 rounded hover:bg-primary-dull transition-all cursor-pointer"
+        className="bg-gradient-to-r from-primary to-accent text-white px-8 py-3 mt-8 rounded-full font-semibold shadow-lg transition cursor-pointer disabled:opacity-50"
       >
-        Thêm suất chiếu
+        {addingShow ? "Đang lưu..." : "Thêm suất chiếu"}
       </button>
-    </>
-  ) : (
-    <Loading />
+    </div>
   );
 };
 

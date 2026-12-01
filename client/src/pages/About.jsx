@@ -1,75 +1,63 @@
-import React from "react";
-
 const About = () => {
-  return (
-    <div className="w-full min-h-screen text-white bg-[#0a0f1f] ">
+  const pillars = [
+    {
+      num: "01",
+      text: "Góp phần phát triển điện ảnh Việt Nam, văn hóa và giải trí chuẩn quốc tế cho người Việt.",
+    },
+    {
+      num: "02",
+      text: "Mang đến dịch vụ rạp chiếu 3D cao cấp với mức giá hợp lý, đặt vé tức thì.",
+    },
+    {
+      num: "03",
+      text: "Kết nối khán giả với những tác phẩm bom tấn toàn cầu và điện ảnh Việt giàu bản sắc.",
+    },
+  ];
 
+  return (
+    <div className="w-full min-h-screen text-white">
       <div
-        className="w-full h-[70vh] bg-cover bg-center relative"
+        className="w-full min-h-[70vh] bg-cover bg-center relative flex items-center justify-center pt-24 pb-16 px-6"
         style={{
           backgroundImage:
             "url('https://quangcaongoaitroi.com/wp-content/uploads/2020/04/hinh-thuc-quang-cao-tai-rap-chieu-phim-2.jpg')",
         }}
       >
-        <div className="absolute inset-0 bg-black/60"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-[#05060d]/85 via-[#05060d]/75 to-[#05060d]" />
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">
-            HỆ THỐNG CHIẾU PHIM HIỆN ĐẠI
-          </h1>
-
-          <p className="text-gray-200 max-w-4xl leading-relaxed">
-            <span className="font-bold text-lg">TouchCinema</span> là một trong những hệ thống rạp chiếu phim hiện đại, mang
-            đến trải nghiệm giải trí đỉnh cao với nhiều mô hình dịch vụ hấp dẫn.
+        <div className="relative z-10 max-w-4xl text-center space-y-4">
+          <p className="text-xs uppercase tracking-[0.3em] text-accent font-semibold">
+            About TouchCinema
           </p>
-        <p>
-          Các phòng chiếu hiện đại, ghế ngồi cao cấp, màn hình độ phân giải cao,
-          âm thanh Dolby Atmos sống động, mang đến trải nghiệm điện ảnh tuyệt vời.
-        </p>
-
-        <p className="mt-4">
-          Với mục tiêu trở thành điểm đến giải trí cho mọi gia đình Việt Nam,
-          TouchCinema đang từng bước phát triển để đem đến những dịch vụ tốt nhất,
-          chất lượng nhất cho khán giả trên toàn quốc.
-        </p>
-
-        <p className="mt-4">
-          Không chỉ chiếu các bộ phim bom tấn quốc tế, TouchCinema còn đồng hành
-          cùng điện ảnh Việt Nam để mang đến cho khán giả những tác phẩm đậm đà bản sắc.
-        </p>
+          <h1 className="text-3xl md:text-5xl font-bold text-white">
+            HỆ THỐNG CHIẾU PHIM 3D HIỆN ĐẠI
+          </h1>
+          <p className="text-slate-200 leading-relaxed">
+            <span className="font-bold text-accent">TouchCinema</span> mang đến trải nghiệm giải trí điện ảnh đỉnh cao với phòng chiếu laser độ phân giải cao, ghế ngồi cao cấp và âm thanh Dolby Atmos sống động.
+          </p>
+          <p className="text-slate-300 leading-relaxed">
+            Không chỉ trình chiếu các siêu phẩm quốc tế, TouchCinema còn đồng hành cùng điện ảnh Việt Nam để mang đến cho khán giả những tác phẩm giàu cảm xúc nhất.
+          </p>
         </div>
       </div>
 
+      <div className="py-16 px-6 md:px-16 lg:px-28">
+        <h2 className="text-center text-3xl font-bold mb-10 text-white">
+          SỨ MỆNH
+        </h2>
 
-      <div className="py-12 bg-[#0d1326]">
-        <h2 className="text-center text-3xl font-bold mb-10">SỨ MỆNH</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-6 md:px-20 lg:px-40">
-          
-          <div className=" from-[#1c2440] to-[#11182e] border border-white/10 rounded-xl p-6 text-center shadow-lg">
-            <h3 className="text-xl font-semibold mb-3 text-primary">01</h3>
-            <p className="text-gray-300">
-              Góp phần phát triển điện ảnh Việt Nam, văn hóa và giải trí cho người Việt.
-            </p>
-          </div>
-
-          <div className=" from-[#1c2440] to-[#11182e] border border-white/10 rounded-xl p-6 text-center shadow-lg">
-            <h3 className="text-xl font-semibold mb-3 text-primary">02</h3>
-            <p className="text-gray-300">
-              Mang đến dịch vụ tốt nhất với mức giá hợp lý, phù hợp thu nhập người Việt.
-            </p>
-          </div>
-
-          <div className=" from-[#1c2440] to-[#11182e] border border-white/10 rounded-xl p-6 text-center shadow-lg">
-            <h3 className="text-xl font-semibold mb-3 text-primary">03</h3>
-            <p className="text-gray-300">
-              Mang nghệ thuật điện ảnh quốc tế và Việt Nam đến gần khán giả hơn.
-            </p>
-          </div>
-
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+          {pillars.map((p) => (
+            <div
+              key={p.num}
+              className="bg-gradient-to-b from-[#161d3d] to-[#0a0e20] border border-primary/25 rounded-2xl p-7 text-center shadow-xl hover:-translate-y-1 transition"
+            >
+              <h3 className="text-2xl font-bold mb-3 text-gold">{p.num}</h3>
+              <p className="text-slate-300 text-sm leading-relaxed">{p.text}</p>
+            </div>
+          ))}
         </div>
       </div>
-
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import { Toaster } from "react-hot-toast";
-import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
@@ -13,10 +13,7 @@ import Dashboard from "./pages/admin/Dashboard";
 import AddShow from "./pages/admin/AddShow";
 import ListBookings from "./pages/admin/ListBookings";
 import ListShows from "./pages/admin/ListShows";
-import { SignIn, useAuth, useUser } from "@clerk/clerk-react";
-import { useEffect } from "react";
-import { useDispatch } from "react-redux";
-import { fetchIsAdmin } from "./redux/adminSlice";
+import { SignIn, useUser } from "@clerk/react";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
 import About from "./pages/About";
@@ -27,22 +24,21 @@ import ListComment from "./pages/admin/ListComment";
 
 const App = () => {
   const isAdminRoute = useLocation().pathname.startsWith("/admin");
-  const location = useLocation();
-  const navigate = useNavigate();
-
   const { user } = useUser();
-  const { getToken } = useAuth();
 
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    if (user) {
-      dispatch(fetchIsAdmin({ getToken, location, navigate }));
-    }
-  }, [user, location.pathname]);
   return (
     <>
-      <Toaster />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: "rgba(15, 19, 40, 0.92)",
+            color: "#f8fafc",
+            border: "1px solid rgba(139, 92, 246, 0.35)",
+            backdropFilter: "blur(12px)",
+          },
+        }}
+      />
       {!isAdminRoute && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
@@ -61,8 +57,8 @@ const App = () => {
             user ? (
               <Layout />
             ) : (
-              <div className="min-h-screen flex justify-center items-center">
-                <SignIn fallbackRedirectUrl={"/admin"} />
+              <div className="min-h-screen flex justify-center items-center bg-[#05060d]">
+                <SignIn fallbackRedirectUrl="/admin" />
               </div>
             )
           }
@@ -75,9 +71,10 @@ const App = () => {
           <Route path="list-comment" element={<ListComment />} />
         </Route>
       </Routes>
-      {!isAdminRoute && <ChatAI userId={user?.id || null} />}
+      {!isAdminRoute && <ChatAI />}
       {!isAdminRoute && <Footer />}
     </>
   );
 };
+
 export default App;

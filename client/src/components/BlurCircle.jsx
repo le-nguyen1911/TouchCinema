@@ -1,12 +1,18 @@
+const BlurCircle = ({ top, left, right, bottom, color = "purple" }) => {
+  const colorClass =
+    color === "blue"
+      ? "bg-accent/25"
+      : color === "gold"
+      ? "bg-gold/20"
+      : "bg-primary/30";
 
-
-const BlurCircle = ({top: top, left: left , right: right , bottom: bottom}) => {
   return (
-    <div className='absolute -z-50 size-58 aspect-square rounded-full bg-primary/30 blur-3xl'
-    style={{top: top, left: left , right: right , bottom: bottom}}>
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute -z-10 size-64 aspect-square rounded-full blur-3xl ${colorClass}`}
+      style={{ top, left, right, bottom }}
+    />
+  );
+};
 
-    </div>
-  )
-}
-
-export default BlurCircle
+export default BlurCircle;

@@ -8,7 +8,6 @@ export const fetchAllUsers = createAsyncThunk(
   async ({ limit = 20, offset = 0, getToken }, { rejectWithValue }) => {
     try {
       const token = await getToken();
-
       const res = await axios.get(
         `/api/user/all-user?limit=${limit}&offset=${offset}`,
         {
@@ -20,34 +19,32 @@ export const fetchAllUsers = createAsyncThunk(
 
       const data = res.data;
       if (!data.success) throw new Error(data.message);
-
       return data;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error.response?.data?.message || error.message);
     }
   }
 );
+
 export const deleteUser = createAsyncThunk(
   "users/deleteUser",
   async ({ userId, getToken }, { rejectWithValue }) => {
     try {
       const token = await getToken();
-
       const res = await axios.delete(`/api/user/delete-user/${userId}`, {
-
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
       if (!res.data.success) throw new Error(res.data.message);
-
       return userId;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error.response?.data?.message || error.message);
     }
   }
 );
+
 const userSlice = createSlice({
   name: "users",
   initialState: {
@@ -65,8 +62,8 @@ const userSlice = createSlice({
       })
       .addCase(fetchAllUsers.fulfilled, (state, action) => {
         state.loading = false;
-        state.list = action.payload.users;
-        state.total = action.payload.total;
+        state.list = action.payload.users || [];
+        state.total = action.payload.total || 0;
       })
       .addCase(fetchAllUsers.rejected, (state, action) => {
         state.loading = false;
@@ -77,10 +74,8 @@ const userSlice = createSlice({
       })
       .addCase(deleteUser.fulfilled, (state, action) => {
         state.loading = false;
-
         state.list = state.list.filter((u) => u.id !== action.payload);
-
-        state.total = state.total - 1;
+        state.total = Math.max(0, state.total - 1);
       })
       .addCase(deleteUser.rejected, (state, action) => {
         state.loading = false;

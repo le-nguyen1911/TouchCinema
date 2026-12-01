@@ -10,18 +10,16 @@ export const fetchFavoriteMovies = createAsyncThunk(
   async ({ getToken }, { rejectWithValue }) => {
     try {
       const token = await getToken();
+      if (!token) return [];
 
       const { data } = await axios.get("/api/user/favorites", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      if (data.success) return data.movies;
-
-      toast.error(data.message);
+      if (data.success) return data.movies || [];
       return rejectWithValue(data.message);
-
     } catch (err) {
-      return rejectWithValue(err.message);
+      return rejectWithValue(err.response?.data?.message || err.message);
     }
   }
 );
@@ -31,7 +29,6 @@ export const updateFavoriteMovie = createAsyncThunk(
   async ({ getToken, movieId }, { rejectWithValue, dispatch }) => {
     try {
       const token = await getToken();
-
       const { data } = await axios.post(
         "/api/user/update-favorite",
         { movieId },
@@ -42,14 +39,16 @@ export const updateFavoriteMovie = createAsyncThunk(
 
       if (data.success) {
         toast.success(data.message);
-
         dispatch(fetchFavoriteMovies({ getToken }));
+        return data;
       }
 
-      return data;
-
+      toast.error(data.message || "Không thể cập nhật yêu thích.");
+      return rejectWithValue(data.message);
     } catch (err) {
-      return rejectWithValue(err.message);
+      const msg = err.response?.data?.message || err.message;
+      toast.error(msg);
+      return rejectWithValue(msg);
     }
   }
 );
@@ -58,16 +57,27 @@ const favoriteSlice = createSlice({
   name: "favorite",
   initialState: {
     favoriteMovies: [],
+    loading: false,
   },
-  reducers: {},
+  reducers: {
+    clearFavorites: (state) => {
+      state.favoriteMovies = [];
+    },
+  },
   extraReducers: (builder) => {
     builder
+      .addCase(fetchFavoriteMovies.pending, (state) => {
+        state.loading = true;
+      })
       .addCase(fetchFavoriteMovies.fulfilled, (state, action) => {
+        state.loading = false;
         state.favoriteMovies = action.payload;
       })
-      .addCase(updateFavoriteMovie.fulfilled, () => {
+      .addCase(fetchFavoriteMovies.rejected, (state) => {
+        state.loading = false;
       });
   },
 });
 
+export const { clearFavorites } = favoriteSlice.actions;
 export default favoriteSlice.reducer;

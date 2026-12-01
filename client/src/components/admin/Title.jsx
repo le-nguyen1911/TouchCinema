@@ -1,14 +1,12 @@
-import React from 'react'
-
-const Title = ({text1, text2}) => {
+const Title = ({ text1, text2 }) => {
   return (
-      <h1 className='font-medium text-2xl'>
-        {text1} <span className='underline text-primary'>
-
+    <h1 className="font-bold text-2xl sm:text-3xl text-white">
+      {text1}{" "}
+      <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
         {text2}
-        </span>
-      </h1>
-  )
-}
+      </span>
+    </h1>
+  );
+};
 
-export default Title
+export default Title;
